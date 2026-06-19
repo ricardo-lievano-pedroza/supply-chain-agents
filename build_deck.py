@@ -15,6 +15,8 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.oxml.ns import qn
 
+from glossary import GLOSSARY
+
 # ---------------------------------------------------------------------------
 # Palette
 # ---------------------------------------------------------------------------
@@ -531,5 +533,37 @@ for (left, top), (title, body) in zip(positions, impacts):
             [(body, 12.5, False, DARK_TEXT, False, 0)])
 footer(s, 11)
 
+# ===========================================================================
+# Appendix — Glossary (paginated, ~10 terms per slide, 2 columns)
+# ===========================================================================
+TERMS_PER_SLIDE = 10
+slide_no = 11
+
+for category, terms in GLOSSARY:
+    for page_start in range(0, len(terms), TERMS_PER_SLIDE):
+        page = terms[page_start:page_start + TERMS_PER_SLIDE]
+        slide_no += 1
+        s = add_slide()
+        suffix = " (cont.)" if page_start > 0 else ""
+        add_header(s, "Appendix · Glossary", category + suffix)
+
+        col_w = Inches(5.6)
+        col_gap = Inches(0.3)
+        col_left = [Inches(0.55), Inches(0.55) + col_w + col_gap]
+        half = (len(page) + 1) // 2
+        columns = [page[:half], page[half:]]
+
+        for col_terms, left in zip(columns, col_left):
+            y = Inches(1.55)
+            for term, definition in col_terms:
+                h = Inches(0.95) if len(definition) > 110 else Inches(0.75)
+                textbox(
+                    s, left, y, col_w, h,
+                    [(term, 13, True, TEAL, False, 1),
+                     (definition, 11.5, False, DARK_TEXT, False, 0)],
+                )
+                y += h + Inches(0.12)
+        footer(s, slide_no)
+
 prs.save("TMC_Supply_Chain_Control_Tower.pptx")
-print("Saved TMC_Supply_Chain_Control_Tower.pptx")
+print(f"Saved TMC_Supply_Chain_Control_Tower.pptx ({len(prs.slides)} slides)")

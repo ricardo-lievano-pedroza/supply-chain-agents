@@ -17,6 +17,7 @@ import streamlit as st
 
 import mock_data as data
 import supply_chain_crew as sc
+from glossary import GLOSSARY
 
 st.set_page_config(
     page_title="TMC Supply Chain Control Tower",
@@ -250,6 +251,23 @@ across them before the line stops, not after.
   decline to act) with the trade-off already quantified, not guessed at.
 """
     )
+
+    st.header("📚 Glossary")
+    st.caption("Every term used on this page and in the slide deck, defined in plain English — no prior context needed.")
+    with st.expander("Open glossary", expanded=False):
+        glossary_search = st.text_input("Filter terms", placeholder="e.g. Tier-2, memory, EDI...")
+        query = glossary_search.strip().lower()
+        for category, terms in GLOSSARY:
+            matches = [
+                (term, definition)
+                for term, definition in terms
+                if not query or query in term.lower() or query in definition.lower()
+            ]
+            if not matches:
+                continue
+            st.subheader(category)
+            for term, definition in matches:
+                st.markdown(f"**{term}** — {definition}")
 
 # ---------------------------------------------------------------------------
 # TAB 2 — Live demo
